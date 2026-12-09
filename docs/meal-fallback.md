@@ -17,3 +17,16 @@
 - **过敏和禁售清单**。餐位饮食约束与配方明确认证独立登记，停售和缺认证均在在线预留前拦截
 - **多路代餐召回**。按同菜系、菜单标签、厨师确认的替代边和邻近保质窗独立召回与融合
 - **代餐预留及确认**。预留用餐餐数、配方和库存修订，隔离中的批次不可领取，释放退还可用库存
+
+## 晚到停售与凭原单换批
+
+过期记录或停售通知可能在预留之后才补登到达。召回对每个候选批按同一门禁顺序裁决（停售、可备餐时间、在途保质期、验证声明、过敏、口感、温控、份数），过期批只计入 `suppressed`，不会因为排在 `LIMIT` 扫描窗口前面而把合格批挤出结果；四千批库存连查百次的召回仍保持在毫秒级。
+
+预留单（`reference`）绑定餐位、原菜品和份数。收到晚到的 `stop-sales` 后：
+
+1. 调 `exchange-options`（或重新调 `recall-substitutions`）按原单回查当前能装餐的新批及其 `available` 份数；
+2. 调 `exchange-substitution`，报文沿用原 `reference`，可直接带刷新后的 `batch`、`batch_version`、`declaration`、`slot_version`，也可只给 `reference` 与 `at` 由系统选择排名最高的合格批；
+3. 换批在一个事务内完成：新批按预留份数扣减、旧批预留份额退回、预留行改绑新批与声明，并在 `reservation_swap` 追加一条换批记录。停售批、过期批、过敏/温控不符或份数不足的批都会被门禁拒绝；没有合格新批时返回 `short_inventory`（`contact_kitchen`）报缺，且不改动库存；
+4. 重试同一换批请求是幂等的：原单已绑在目标合格批上时直接返回当前凭证，不再扣减或退回份数；HTTP 调用还可带 `Idempotency-Key` 做传输层去重。停售货任何时候都不能装餐。
+
+`swap-substitution`、`exchange-batch`、`swap-batch`、`change-batch` 是同一换批指令的别名，`swap-options` 是 `exchange-options` 的别名。

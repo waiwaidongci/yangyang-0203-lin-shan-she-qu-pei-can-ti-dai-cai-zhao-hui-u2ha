@@ -68,6 +68,56 @@ def check(conn,meal,item,when):
         return "wrong_temperature",attested["epoch"]
     return None,attested["epoch"]
 
+
+class GateContext:
+    """Policy tables preloaded once per recall so a full batch scan stays in-memory.
+
+    The verdict order is identical to :func:`check`; callers can evaluate thousands
+    of lots without issuing a handful of SQL queries per lot.
+    """
+
+    def __init__(self,conn,meal,dishes=()):
+        self.stopped={row[0] for row in conn.execute("SELECT batch FROM sales_stop")}
+        self.allergens=restrictions(conn,meal["code"])
+        self.transport=routes.transport_for(conn,meal)
+        codes=tuple(dict.fromkeys(code for code in dishes if code))
+        if codes:
+            marks=",".join("?" for _ in codes)
+            self.dishes={row["code"]:row for row in conn.execute(
+                f"SELECT * FROM dish WHERE code IN ({marks})",codes)}
+        else:
+            self.dishes={row["code"]:row for row in conn.execute("SELECT * FROM dish")}
+        self.attested={}
+        for row in conn.execute("SELECT * FROM declaration ORDER BY epoch DESC"):
+            self.attested.setdefault(row["dish"],row)
+        self.ingredients={}
+        for row in conn.execute("SELECT dish,epoch,allergen FROM ingredient"):
+            self.ingredients.setdefault((row["dish"],row["epoch"]),set()).add(row["allergen"])
+
+    def check(self,meal,item):
+        return evaluate(meal,item,self)
+
+
+def evaluate(meal,item,ctx):
+    if item["id"] in ctx.stopped:
+        return "sales_stopped",None
+    if item["ready"]>=meal["cutoff"]:
+        return "not_ready_at_pack",None
+    if item["expires"]<=meal["meal_at"]:
+        return "expires_in_transit",None
+    attested=ctx.attested.get(item["dish"])
+    if not attested or attested["quality"]!="verified":
+        return "missing_verified_declaration",None
+    epoch=attested["epoch"]
+    if ctx.allergens & ctx.ingredients.get((item["dish"],epoch),frozenset()):
+        return "allergen_conflict",epoch
+    dish=ctx.dishes.get(item["dish"])
+    if dish is None or dish["texture"]!=meal["texture"]:
+        return "wrong_texture",epoch
+    if dish["transport"]!=ctx.transport:
+        return "wrong_temperature",epoch
+    return None,epoch
+
 def status(conn,body,role):
     dish=recipes.require(conn,routes.string(body,"dish"))
     current=declaration(conn,dish["code"])

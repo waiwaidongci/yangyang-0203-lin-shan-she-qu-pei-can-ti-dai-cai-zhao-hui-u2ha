@@ -36,6 +36,16 @@ OPERATIONS = {
     'pack-substitution': (packing.fulfill, TEAM),
     'verify-substitution': (packing.verify, TEAM),
     'open-receipts': (packing.open_receipts, TEAM),
+    'exchange-substitution': (packing.exchange, TEAM),
+    'swap-substitution': (packing.exchange, TEAM),
+    'exchange-batch': (packing.exchange, TEAM),
+    'swap-batch': (packing.exchange, TEAM),
+    'change-batch': (packing.exchange, TEAM),
+    'replace-substitution': (packing.exchange, TEAM),
+    'batch-swap': (packing.exchange, TEAM),
+    'exchange-receipt': (packing.exchange, TEAM),
+    'exchange-options': (packing.exchange_options, TEAM),
+    'swap-options': (packing.exchange_options, TEAM),
 }
 
 NO_REPLAY = frozenset({
@@ -52,4 +62,6 @@ NO_REPLAY = frozenset({
     'pack-substitution',
     'verify-substitution',
     'open-receipts',
+    'exchange-options',
+    'swap-options',
 })

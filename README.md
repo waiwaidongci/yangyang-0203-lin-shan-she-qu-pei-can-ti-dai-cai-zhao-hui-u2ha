@@ -45,6 +45,8 @@ HTTP 网关默认监听本机 `19722` 端口，`GET /health` 可检查就绪。�
 | `release-substitution` | operator |
 | `pack-substitution` | operator |
 | `verify-substitution` | operator |
+| `exchange-substitution` | operator |
+| `exchange-options` | operator |
 | `open-receipts` | operator |
 
 具体字段以及故障恢复参见 [业务操作](docs/meal-fallback.md)。
