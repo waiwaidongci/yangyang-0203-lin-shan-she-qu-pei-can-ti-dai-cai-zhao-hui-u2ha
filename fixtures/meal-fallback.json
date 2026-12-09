@@ -1,0 +1,98 @@
+{
+  "route": {
+    "route": "YT8",
+    "district": "永台",
+    "transport": "hot"
+  },
+  "slot": {
+    "slot": "A123",
+    "route": "YT8",
+    "meal_at": 60,
+    "cutoff": 50,
+    "texture": "soft",
+    "servings": 4
+  },
+  "dishes": [
+    {
+      "dish": "congee",
+      "name": "燕麦粥",
+      "family": "soup",
+      "texture": "soft",
+      "transport": "hot",
+      "labels": [
+        "porridge",
+        "breakfast"
+      ]
+    },
+    {
+      "dish": "pumpkin",
+      "name": "南瓜米羹",
+      "family": "soup",
+      "texture": "soft",
+      "transport": "hot",
+      "labels": [
+        "porridge"
+      ]
+    },
+    {
+      "dish": "peanut",
+      "name": "花生米羹",
+      "family": "soup",
+      "texture": "soft",
+      "transport": "hot",
+      "labels": [
+        "porridge",
+        "breakfast"
+      ]
+    },
+    {
+      "dish": "taro",
+      "name": "香芋米羹",
+      "family": "soup",
+      "texture": "soft",
+      "transport": "hot",
+      "labels": [
+        "porridge"
+      ]
+    }
+  ],
+  "batches": [
+    {
+      "batch": "PK-10",
+      "dish": "pumpkin",
+      "ready": 32,
+      "until": 80,
+      "supplier": "梓巷厨房",
+      "portions": 8
+    },
+    {
+      "batch": "PN-3",
+      "dish": "peanut",
+      "ready": 32,
+      "until": 80,
+      "supplier": "梓巷厨房",
+      "portions": 20
+    },
+    {
+      "batch": "TR-2",
+      "dish": "taro",
+      "ready": 32,
+      "until": 80,
+      "supplier": "梓巷厨房",
+      "portions": 8
+    }
+  ],
+  "request": {
+    "slot": "A123",
+    "dish": "congee",
+    "at": 40
+  },
+  "diet": {
+    "slot": "A123",
+    "allergens": [
+      "peanut"
+    ],
+    "dietitian": "lin",
+    "version": 1
+  }
+}
